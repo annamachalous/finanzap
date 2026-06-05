@@ -1,0 +1,901 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FinanZap — Educação Financeira para Jovens</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+:root {
+  --lime: #C8F135;
+  --lime-dark: #a8d020;
+  --navy: #0B1120;
+  --navy2: #141D30;
+  --navy3: #1C2840;
+  --card: #1A2235;
+  --card2: #232E45;
+  --text: #F0F4FF;
+  --muted: #8A9BBF;
+  --danger: #FF5C5C;
+  --warn: #FFB830;
+  --cyan: #38EFCB;
+  --radius: 16px;
+  --radius-sm: 10px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--navy);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ── BACKGROUND NOISE ── */
+body::before {
+  content:'';
+  position:fixed; inset:0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ══════════════════════ NAV ══════════════════════ */
+nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 16px 32px;
+  background: rgba(11,17,32,0.85);
+  backdrop-filter: blur(16px);
+  border-bottom: 1px solid rgba(200,241,53,0.1);
+}
+
+.logo {
+  font-family: 'Syne', sans-serif;
+  font-size: 1.5rem; font-weight: 800;
+  letter-spacing: -0.5px;
+}
+.logo span { color: var(--lime); }
+
+.nav-links { display: flex; gap: 8px; }
+.nav-btn {
+  background: none; border: none; cursor: pointer;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.9rem; font-weight: 500;
+  color: var(--muted);
+  padding: 8px 16px; border-radius: 8px;
+  transition: all .2s;
+}
+.nav-btn:hover, .nav-btn.active { color: var(--text); background: var(--navy3); }
+.nav-btn.active { color: var(--lime); }
+
+.nav-cta {
+  background: var(--lime); color: var(--navy);
+  border: none; cursor: pointer;
+  font-family: 'Syne', sans-serif; font-weight: 700;
+  font-size: 0.85rem; padding: 9px 20px; border-radius: 8px;
+  transition: all .2s;
+}
+.nav-cta:hover { background: var(--lime-dark); transform: translateY(-1px); }
+
+/* ══════════════════════ PAGES ══════════════════════ */
+.page { display: none; padding-top: 72px; min-height: 100vh; }
+.page.active { display: block; animation: fadeIn .35s ease; }
+@keyframes fadeIn { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:translateY(0); } }
+
+/* ══════════════════════ HOME ══════════════════════ */
+.hero {
+  position: relative;
+  padding: 80px 32px 60px;
+  text-align: center;
+  overflow: hidden;
+}
+
+.hero-blob {
+  position: absolute; border-radius: 50%; filter: blur(80px); opacity: .15; pointer-events:none;
+}
+.blob1 { width: 500px; height: 500px; background: var(--lime); top: -100px; left: -100px; }
+.blob2 { width: 400px; height: 400px; background: var(--cyan); bottom: -80px; right: -60px; }
+
+.hero-tag {
+  display: inline-block;
+  background: rgba(200,241,53,0.12);
+  color: var(--lime);
+  font-size: 0.78rem; font-weight: 600;
+  letter-spacing: 1.5px; text-transform: uppercase;
+  padding: 6px 16px; border-radius: 20px;
+  margin-bottom: 24px;
+  border: 1px solid rgba(200,241,53,0.25);
+}
+
+.hero h1 {
+  font-family: 'Syne', sans-serif;
+  font-size: clamp(2.4rem, 6vw, 4.2rem);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -1.5px;
+  margin-bottom: 20px;
+}
+.hero h1 em { color: var(--lime); font-style: normal; }
+
+.hero p {
+  font-size: 1.05rem; color: var(--muted);
+  max-width: 520px; margin: 0 auto 36px;
+  line-height: 1.7;
+}
+
+.hero-btns { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+.btn-primary {
+  background: var(--lime); color: var(--navy);
+  font-family: 'Syne', sans-serif; font-weight: 700;
+  font-size: 0.95rem; padding: 14px 28px; border-radius: 12px;
+  border: none; cursor: pointer;
+  transition: all .2s;
+  box-shadow: 0 4px 20px rgba(200,241,53,0.3);
+}
+.btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(200,241,53,0.4); }
+
+.btn-ghost {
+  background: transparent; color: var(--text);
+  font-family: 'Syne', sans-serif; font-weight: 600;
+  font-size: 0.95rem; padding: 14px 28px; border-radius: 12px;
+  border: 1px solid var(--card2); cursor: pointer;
+  transition: all .2s;
+}
+.btn-ghost:hover { background: var(--card); border-color: var(--muted); }
+
+/* Stats strip */
+.stats-strip {
+  display: flex; justify-content: center; gap: 40px;
+  flex-wrap: wrap; padding: 40px 32px;
+  border-top: 1px solid rgba(255,255,255,0.05);
+  border-bottom: 1px solid rgba(255,255,255,0.05);
+}
+.stat { text-align: center; }
+.stat-num {
+  font-family: 'Syne', sans-serif; font-size: 2.2rem; font-weight: 800;
+  color: var(--lime);
+}
+.stat-lbl { font-size: 0.82rem; color: var(--muted); margin-top: 4px; }
+
+/* Feature cards */
+.section { padding: 60px 32px; max-width: 1100px; margin: 0 auto; }
+.section-title {
+  font-family: 'Syne', sans-serif; font-size: 1.8rem; font-weight: 800;
+  margin-bottom: 8px;
+}
+.section-sub { color: var(--muted); font-size: 0.95rem; margin-bottom: 36px; }
+
+.feature-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 16px;
+}
+
+.feat-card {
+  background: var(--card);
+  border: 1px solid rgba(255,255,255,0.06);
+  border-radius: var(--radius);
+  padding: 28px 24px;
+  transition: all .25s;
+  cursor: pointer;
+}
+.feat-card:hover {
+  transform: translateY(-4px);
+  border-color: rgba(200,241,53,0.25);
+  box-shadow: 0 12px 40px rgba(0,0,0,0.4);
+}
+.feat-icon {
+  width: 48px; height: 48px; border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.5rem; margin-bottom: 16px;
+}
+.feat-card h3 {
+  font-family: 'Syne', sans-serif; font-size: 1rem; font-weight: 700;
+  margin-bottom: 8px;
+}
+.feat-card p { font-size: 0.875rem; color: var(--muted); line-height: 1.6; }
+
+/* ══════════════════════ LEARN ══════════════════════ */
+.learn-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 20px;
+}
+.learn-card {
+  background: var(--card);
+  border: 1px solid rgba(255,255,255,0.06);
+  border-radius: var(--radius);
+  overflow: hidden;
+  transition: all .25s;
+  cursor: pointer;
+}
+.learn-card:hover { transform: translateY(-3px); border-color: rgba(200,241,53,0.2); }
+
+.learn-thumb {
+  height: 140px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 3.5rem;
+  position: relative;
+}
+.learn-badge {
+  position: absolute; top: 12px; right: 12px;
+  font-size: 0.7rem; font-weight: 700; letter-spacing: 1px; text-transform: uppercase;
+  padding: 4px 10px; border-radius: 6px;
+}
+.badge-basic { background: rgba(56,239,203,0.2); color: var(--cyan); }
+.badge-inter { background: rgba(200,241,53,0.2); color: var(--lime); }
+.badge-adv { background: rgba(255,184,48,0.2); color: var(--warn); }
+
+.learn-body { padding: 20px; }
+.learn-body h3 { font-family: 'Syne', sans-serif; font-weight: 700; margin-bottom: 8px; }
+.learn-body p { font-size: 0.875rem; color: var(--muted); line-height: 1.6; margin-bottom: 16px; }
+.learn-meta { display: flex; gap: 16px; font-size: 0.8rem; color: var(--muted); }
+
+.tips-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; margin-top: 32px; }
+.tip-card {
+  background: var(--card2);
+  border-left: 3px solid var(--lime);
+  border-radius: var(--radius-sm);
+  padding: 18px 20px;
+}
+.tip-card .tip-num { font-family: 'Syne', sans-serif; font-size: 0.75rem; font-weight: 700; color: var(--lime); letter-spacing: 1px; margin-bottom: 8px; }
+.tip-card p { font-size: 0.875rem; line-height: 1.6; color: var(--muted); }
+
+/* ══════════════════════ SIMULATOR ══════════════════════ */
+.sim-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+@media(max-width: 700px) { .sim-layout { grid-template-columns: 1fr; } .nav-links { display: none; } }
+
+.card {
+  background: var(--card);
+  border: 1px solid rgba(255,255,255,0.06);
+  border-radius: var(--radius);
+  padding: 24px;
+}
+
+.card-title {
+  font-family: 'Syne', sans-serif; font-weight: 700;
+  margin-bottom: 20px; font-size: 1.05rem;
+  display: flex; align-items: center; gap: 8px;
+}
+
+.form-row { margin-bottom: 16px; }
+.form-row label { display: block; font-size: 0.82rem; color: var(--muted); margin-bottom: 6px; font-weight: 500; }
+.form-row input, .form-row select {
+  width: 100%;
+  background: var(--navy3); border: 1px solid rgba(255,255,255,0.08);
+  border-radius: var(--radius-sm); padding: 10px 14px;
+  color: var(--text); font-family: 'DM Sans', sans-serif; font-size: 0.9rem;
+  transition: border .2s;
+}
+.form-row input:focus, .form-row select:focus {
+  outline: none; border-color: var(--lime);
+}
+.form-row select option { background: var(--navy2); }
+
+.add-btn {
+  width: 100%; padding: 12px;
+  background: rgba(200,241,53,0.12); color: var(--lime);
+  border: 1px dashed rgba(200,241,53,0.35); border-radius: var(--radius-sm);
+  font-family: 'Syne', sans-serif; font-weight: 700; font-size: 0.9rem;
+  cursor: pointer; transition: all .2s;
+}
+.add-btn:hover { background: rgba(200,241,53,0.2); }
+
+.expense-list { display: flex; flex-direction: column; gap: 10px; margin-top: 16px; }
+.expense-item {
+  display: flex; justify-content: space-between; align-items: center;
+  background: var(--navy3); border-radius: var(--radius-sm);
+  padding: 12px 14px; font-size: 0.88rem;
+}
+.expense-cat { display: flex; align-items: center; gap: 8px; }
+.cat-dot { width: 8px; height: 8px; border-radius: 50%; }
+.expense-val { font-family: 'Syne', sans-serif; font-weight: 700; }
+.del-btn { background: none; border: none; color: var(--muted); cursor: pointer; font-size: 1rem; padding: 2px 6px; border-radius: 4px; transition: color .2s; }
+.del-btn:hover { color: var(--danger); }
+
+/* Budget meter */
+.budget-bar-wrap { margin: 20px 0; }
+.budget-bar-lbl { display: flex; justify-content: space-between; font-size: 0.82rem; color: var(--muted); margin-bottom: 8px; }
+.budget-bar { height: 12px; background: var(--navy3); border-radius: 6px; overflow: hidden; }
+.budget-fill { height: 100%; border-radius: 6px; transition: width .5s ease, background .3s; }
+
+.summary-row { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,0.05); font-size: 0.9rem; }
+.summary-row:last-child { border-bottom: none; }
+.summary-row .lbl { color: var(--muted); }
+.summary-row .val { font-family: 'Syne', sans-serif; font-weight: 700; }
+.val.green { color: var(--lime); }
+.val.red { color: var(--danger); }
+.val.warn { color: var(--warn); }
+
+/* Chart bars */
+.chart-bars { display: flex; align-items: flex-end; gap: 8px; height: 120px; margin-top: 16px; }
+.bar-col { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.bar-fill {
+  width: 100%; border-radius: 6px 6px 0 0;
+  background: var(--lime); opacity: .7;
+  transition: height .5s ease;
+  min-height: 4px;
+}
+.bar-lbl { font-size: 0.7rem; color: var(--muted); text-align: center; }
+
+/* ══════════════════════ GOALS ══════════════════════ */
+.goals-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px; }
+.goal-card {
+  background: var(--card);
+  border: 1px solid rgba(255,255,255,0.06);
+  border-radius: var(--radius); padding: 24px;
+  transition: all .25s;
+}
+.goal-card:hover { border-color: rgba(200,241,53,0.2); }
+.goal-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 14px; }
+.goal-emoji { font-size: 2rem; }
+.goal-days { font-size: 0.78rem; color: var(--muted); text-align: right; }
+.goal-days span { color: var(--lime); font-weight: 700; }
+.goal-name { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 1rem; margin-bottom: 4px; }
+.goal-target { font-size: 0.82rem; color: var(--muted); margin-bottom: 14px; }
+.goal-progress-bar { height: 8px; background: var(--navy3); border-radius: 4px; overflow: hidden; margin-bottom: 8px; }
+.goal-progress-fill { height: 100%; border-radius: 4px; background: var(--lime); transition: width .5s; }
+.goal-foot { display: flex; justify-content: space-between; font-size: 0.8rem; color: var(--muted); }
+.goal-foot strong { color: var(--text); }
+
+.new-goal-form {
+  background: var(--card2);
+  border: 1px dashed rgba(200,241,53,0.3);
+  border-radius: var(--radius); padding: 24px;
+}
+.new-goal-form h3 { font-family: 'Syne', sans-serif; font-weight: 700; margin-bottom: 16px; }
+.form-2col { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+/* ══════════════════════ QUIZ ══════════════════════ */
+.quiz-wrap { max-width: 640px; margin: 0 auto; }
+.quiz-card {
+  background: var(--card);
+  border: 1px solid rgba(255,255,255,0.06);
+  border-radius: var(--radius); padding: 36px;
+  text-align: center;
+}
+.quiz-progress { display: flex; gap: 6px; justify-content: center; margin-bottom: 28px; }
+.quiz-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--navy3); transition: background .3s; }
+.quiz-dot.done { background: var(--lime); }
+.quiz-dot.current { background: var(--cyan); transform: scale(1.3); }
+
+.quiz-q { font-family: 'Syne', sans-serif; font-size: 1.2rem; font-weight: 700; margin-bottom: 8px; line-height: 1.4; }
+.quiz-sub { font-size: 0.875rem; color: var(--muted); margin-bottom: 28px; }
+.quiz-opts { display: flex; flex-direction: column; gap: 10px; text-align: left; }
+.quiz-opt {
+  background: var(--navy3); border: 1px solid rgba(255,255,255,0.08);
+  border-radius: var(--radius-sm); padding: 14px 18px;
+  cursor: pointer; font-size: 0.9rem; transition: all .2s;
+  display: flex; align-items: center; gap: 12px;
+}
+.quiz-opt:hover { border-color: var(--lime); background: rgba(200,241,53,0.07); }
+.quiz-opt.correct { border-color: var(--lime); background: rgba(200,241,53,0.12); color: var(--lime); }
+.quiz-opt.wrong { border-color: var(--danger); background: rgba(255,92,92,0.12); color: var(--danger); }
+.opt-letter {
+  width: 28px; height: 28px; border-radius: 50%;
+  background: var(--card2); display: flex; align-items: center; justify-content: center;
+  font-family: 'Syne', sans-serif; font-weight: 700; font-size: 0.8rem; flex-shrink: 0;
+}
+.quiz-result { text-align: center; padding: 20px 0; }
+.result-score {
+  font-family: 'Syne', sans-serif; font-size: 5rem; font-weight: 800;
+  color: var(--lime); line-height: 1;
+}
+.result-msg { font-size: 1.1rem; color: var(--muted); margin: 12px 0 24px; }
+
+/* ══════════════════════ MISC ══════════════════════ */
+.pill {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 0.78rem; font-weight: 600;
+  padding: 4px 12px; border-radius: 20px;
+}
+.pill-lime { background: rgba(200,241,53,0.12); color: var(--lime); border: 1px solid rgba(200,241,53,0.2); }
+.pill-cyan { background: rgba(56,239,203,0.12); color: var(--cyan); border: 1px solid rgba(56,239,203,0.2); }
+
+.empty-state { text-align: center; padding: 40px; color: var(--muted); font-size: 0.9rem; }
+.empty-state .e-icon { font-size: 2.5rem; margin-bottom: 10px; }
+
+footer {
+  text-align: center; padding: 32px;
+  border-top: 1px solid rgba(255,255,255,0.05);
+  color: var(--muted); font-size: 0.82rem;
+}
+footer strong { color: var(--lime); }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="logo">Finan<span>Zap</span></div>
+  <div class="nav-links">
+    <button class="nav-btn active" onclick="goTo('home',this)">Início</button>
+    <button class="nav-btn" onclick="goTo('learn',this)">Aprender</button>
+    <button class="nav-btn" onclick="goTo('sim',this)">Simulador</button>
+    <button class="nav-btn" onclick="goTo('goals',this)">Metas</button>
+    <button class="nav-btn" onclick="goTo('quiz',this)">Quiz</button>
+  </div>
+  <button class="nav-cta" onclick="goTo('sim',document.querySelectorAll('.nav-btn')[2])">Começar →</button>
+</nav>
+
+<!-- ═══════════ HOME ═══════════ -->
+<div id="page-home" class="page active">
+  <div class="hero">
+    <div class="hero-blob blob1"></div>
+    <div class="hero-blob blob2"></div>
+    <div class="hero-tag">🌱 Educação Financeira Jovem</div>
+    <h1>Seu dinheiro,<br><em>suas regras.</em></h1>
+    <p>Aprenda a organizar suas finanças, criar metas e tomar decisões inteligentes com dinheiro — de forma simples, prática e gratuita.</p>
+    <div class="hero-btns">
+      <button class="btn-primary" onclick="goTo('sim',document.querySelectorAll('.nav-btn')[2])">🚀 Começar agora</button>
+      <button class="btn-ghost" onclick="goTo('learn',document.querySelectorAll('.nav-btn')[1])">Ver conteúdos</button>
+    </div>
+  </div>
+
+  <div class="stats-strip">
+    <div class="stat"><div class="stat-num">72%</div><div class="stat-lbl">dos jovens não têm controle financeiro</div></div>
+    <div class="stat"><div class="stat-num">3×</div><div class="stat-lbl">mais chance de poupança com planejamento</div></div>
+    <div class="stat"><div class="stat-num">R$0</div><div class="stat-lbl">custo para usar a plataforma</div></div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">O que você vai aprender</div>
+    <div class="section-sub">Ferramentas práticas para seu dia a dia financeiro</div>
+    <div class="feature-grid">
+      <div class="feat-card" onclick="goTo('learn',document.querySelectorAll('.nav-btn')[1])">
+        <div class="feat-icon" style="background:rgba(200,241,53,0.12)">📚</div>
+        <h3>Conteúdo Educativo</h3>
+        <p>Artigos e dicas práticas sobre orçamento, poupança, investimento e consumo consciente.</p>
+      </div>
+      <div class="feat-card" onclick="goTo('sim',document.querySelectorAll('.nav-btn')[2])">
+        <div class="feat-icon" style="background:rgba(56,239,203,0.12)">📊</div>
+        <h3>Simulador de Gastos</h3>
+        <p>Registre suas receitas e despesas, visualize para onde vai cada centavo do seu dinheiro.</p>
+      </div>
+      <div class="feat-card" onclick="goTo('goals',document.querySelectorAll('.nav-btn')[3])">
+        <div class="feat-icon" style="background:rgba(255,184,48,0.12)">🎯</div>
+        <h3>Metas Financeiras</h3>
+        <p>Defina objetivos, acompanhe o progresso e mantenha o foco no que realmente importa.</p>
+      </div>
+      <div class="feat-card" onclick="goTo('quiz',document.querySelectorAll('.nav-btn')[4])">
+        <div class="feat-icon" style="background:rgba(255,92,92,0.12)">🧠</div>
+        <h3>Quiz Interativo</h3>
+        <p>Teste seus conhecimentos com perguntas sobre finanças pessoais e descubra quanto você já sabe.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ LEARN ═══════════ -->
+<div id="page-learn" class="page">
+  <div class="section">
+    <div class="section-title">Aprenda Finanças</div>
+    <div class="section-sub">Conteúdos organizados do básico ao avançado</div>
+
+    <div class="learn-grid">
+      <div class="learn-card">
+        <div class="learn-thumb" style="background:linear-gradient(135deg,#0B1120,#1C2840)">
+          💰
+          <span class="learn-badge badge-basic">Básico</span>
+        </div>
+        <div class="learn-body">
+          <h3>O que é orçamento pessoal?</h3>
+          <p>Entenda como organizar suas entradas e saídas de dinheiro para nunca ficar no vermelho no final do mês.</p>
+          <div class="learn-meta"><span>⏱ 5 min</span><span>📖 Artigo</span></div>
+        </div>
+      </div>
+      <div class="learn-card">
+        <div class="learn-thumb" style="background:linear-gradient(135deg,#0e1a10,#1a2e1a)">
+          🏦
+          <span class="learn-badge badge-basic">Básico</span>
+        </div>
+        <div class="learn-body">
+          <h3>Poupança: por onde começar?</h3>
+          <p>A regra dos 10%: como guardar dinheiro mesmo quando parece impossível, e por que o hábito importa mais que o valor.</p>
+          <div class="learn-meta"><span>⏱ 4 min</span><span>📖 Artigo</span></div>
+        </div>
+      </div>
+      <div class="learn-card">
+        <div class="learn-thumb" style="background:linear-gradient(135deg,#0d1520,#0d2035)">
+          💳
+          <span class="learn-badge badge-inter">Intermediário</span>
+        </div>
+        <div class="learn-body">
+          <h3>Cartão de crédito: amigo ou vilão?</h3>
+          <p>Como usar o cartão de forma inteligente, evitar armadilhas dos juros rotativos e construir um histórico positivo.</p>
+          <div class="learn-meta"><span>⏱ 6 min</span><span>📖 Artigo</span></div>
+        </div>
+      </div>
+      <div class="learn-card">
+        <div class="learn-thumb" style="background:linear-gradient(135deg,#1a1508,#2a2010)">
+          🛒
+          <span class="learn-badge badge-basic">Básico</span>
+        </div>
+        <div class="learn-body">
+          <h3>Consumo consciente</h3>
+          <p>Aprenda a diferenciar necessidade de desejo, e como fazer compras planejadas sem cair em impulsos.</p>
+          <div class="learn-meta"><span>⏱ 5 min</span><span>📖 Artigo</span></div>
+        </div>
+      </div>
+      <div class="learn-card">
+        <div class="learn-thumb" style="background:linear-gradient(135deg,#0d1a20,#0d2030)">
+          📈
+          <span class="learn-badge badge-inter">Intermediário</span>
+        </div>
+        <div class="learn-body">
+          <h3>Primeiros passos em investimentos</h3>
+          <p>CDB, Tesouro Direto e fundos explicados de forma simples para quem está começando com pouco dinheiro.</p>
+          <div class="learn-meta"><span>⏱ 8 min</span><span>📖 Artigo</span></div>
+        </div>
+      </div>
+      <div class="learn-card">
+        <div class="learn-thumb" style="background:linear-gradient(135deg,#1a0d20,#2a1035)">
+          🎯
+          <span class="learn-badge badge-adv">Avançado</span>
+        </div>
+        <div class="learn-body">
+          <h3>Planejamento financeiro de longo prazo</h3>
+          <p>Como criar uma reserva de emergência, definir objetivos de 5 anos e construir patrimônio desde jovem.</p>
+          <div class="learn-meta"><span>⏱ 10 min</span><span>📖 Artigo</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div style="margin-top:48px">
+      <div class="section-title" style="font-size:1.3rem">💡 Dicas Rápidas</div>
+      <div class="section-sub">Hábitos simples que fazem grande diferença</div>
+      <div class="tips-grid">
+        <div class="tip-card"><div class="tip-num">DICA 01</div><p>Anote tudo o que gastar por 30 dias. Você vai se surpreender com onde o dinheiro vai.</p></div>
+        <div class="tip-card"><div class="tip-num">DICA 02</div><p>Use a regra 50-30-20: 50% para necessidades, 30% para desejos, 20% para poupar.</p></div>
+        <div class="tip-card"><div class="tip-num">DICA 03</div><p>Espere 48h antes de comprar algo que custa mais de R$100. O impulso passa.</p></div>
+        <div class="tip-card"><div class="tip-num">DICA 04</div><p>Compare preços em pelo menos 3 lugares antes de comprar. A economia pode ser surpreendente.</p></div>
+        <div class="tip-card"><div class="tip-num">DICA 05</div><p>Evite parcelas longas: o que parece "só R$50/mês" pode custar o dobro no total com juros.</p></div>
+        <div class="tip-card"><div class="tip-num">DICA 06</div><p>Monte uma reserva de emergência com 3 a 6 meses do seu custo de vida antes de investir.</p></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ SIMULATOR ═══════════ -->
+<div id="page-sim" class="page">
+  <div class="section">
+    <div class="section-title">Simulador de Orçamento</div>
+    <div class="section-sub">Registre suas receitas e despesas para visualizar sua saúde financeira</div>
+
+    <div class="sim-layout">
+      <!-- LEFT: input -->
+      <div>
+        <div class="card" style="margin-bottom:20px">
+          <div class="card-title">💵 Minha Renda</div>
+          <div class="form-row">
+            <label>Renda mensal (R$)</label>
+            <input type="number" id="income" placeholder="Ex: 1200" oninput="updateSim()">
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">➕ Adicionar Gasto</div>
+          <div class="form-row">
+            <label>Descrição</label>
+            <input type="text" id="exp-name" placeholder="Ex: Lanche, Ônibus...">
+          </div>
+          <div class="form-row">
+            <label>Valor (R$)</label>
+            <input type="number" id="exp-val" placeholder="0,00">
+          </div>
+          <div class="form-row">
+            <label>Categoria</label>
+            <select id="exp-cat">
+              <option value="Alimentação">🍔 Alimentação</option>
+              <option value="Transporte">🚌 Transporte</option>
+              <option value="Lazer">🎮 Lazer</option>
+              <option value="Educação">📚 Educação</option>
+              <option value="Saúde">💊 Saúde</option>
+              <option value="Vestuário">👕 Vestuário</option>
+              <option value="Outros">📦 Outros</option>
+            </select>
+          </div>
+          <button class="add-btn" onclick="addExpense()">+ Adicionar despesa</button>
+
+          <div id="expense-list" class="expense-list"></div>
+        </div>
+      </div>
+
+      <!-- RIGHT: summary -->
+      <div>
+        <div class="card" style="margin-bottom:20px">
+          <div class="card-title">📊 Resumo do Mês</div>
+          <div id="budget-bar-section">
+            <div class="budget-bar-wrap">
+              <div class="budget-bar-lbl"><span>Gastos</span><span id="pct-lbl">0%</span></div>
+              <div class="budget-bar"><div class="budget-fill" id="budget-fill" style="width:0%;background:var(--lime)"></div></div>
+            </div>
+          </div>
+          <div class="summary-row"><span class="lbl">Renda</span><span class="val" id="sum-income">R$ 0,00</span></div>
+          <div class="summary-row"><span class="lbl">Total de gastos</span><span class="val" id="sum-expenses">R$ 0,00</span></div>
+          <div class="summary-row"><span class="lbl">Saldo disponível</span><span class="val green" id="sum-balance">R$ 0,00</span></div>
+        </div>
+
+        <div class="card" style="margin-bottom:20px">
+          <div class="card-title">🗂 Gastos por Categoria</div>
+          <div id="cat-breakdown"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">📈 Histórico Semanal</div>
+          <div class="chart-bars" id="week-chart"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ GOALS ═══════════ -->
+<div id="page-goals" class="page">
+  <div class="section">
+    <div class="section-title">Minhas Metas</div>
+    <div class="section-sub">Defina objetivos e acompanhe seu progresso</div>
+
+    <div style="display:grid;grid-template-columns:2fr 1fr;gap:24px;align-items:start">
+      <div>
+        <div class="goals-grid" id="goals-grid"></div>
+      </div>
+      <div class="new-goal-form">
+        <h3>🎯 Nova Meta</h3>
+        <div class="form-row">
+          <label>Nome da meta</label>
+          <input type="text" id="goal-name" placeholder="Ex: Novo celular">
+        </div>
+        <div class="form-2col">
+          <div class="form-row">
+            <label>Valor alvo (R$)</label>
+            <input type="number" id="goal-target" placeholder="500">
+          </div>
+          <div class="form-row">
+            <label>Já guardei (R$)</label>
+            <input type="number" id="goal-saved" placeholder="0">
+          </div>
+        </div>
+        <div class="form-row">
+          <label>Prazo (dias)</label>
+          <input type="number" id="goal-days" placeholder="90">
+        </div>
+        <div class="form-row">
+          <label>Emoji</label>
+          <select id="goal-emoji">
+            <option>📱</option><option>✈️</option><option>🎓</option>
+            <option>🏠</option><option>🚲</option><option>💻</option>
+            <option>🎮</option><option>👟</option><option>💰</option>
+          </select>
+        </div>
+        <button class="btn-primary" style="width:100%;padding:12px" onclick="addGoal()">Criar meta</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ QUIZ ═══════════ -->
+<div id="page-quiz" class="page">
+  <div class="section">
+    <div class="section-title">Quiz Financeiro</div>
+    <div class="section-sub">Teste seus conhecimentos e descubra quanto você já sabe sobre finanças!</div>
+    <div class="quiz-wrap">
+      <div class="quiz-card" id="quiz-card"></div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <strong>FinanZap</strong> — Plataforma de educação financeira para jovens · Projeto comunitário gratuito
+</footer>
+
+<script>
+// ═══════════ NAV ═══════════
+function goTo(id, btn) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// ═══════════ SIMULATOR ═══════════
+let expenses = [];
+
+const catColors = {
+  'Alimentação': '#C8F135','Transporte':'#38EFCB','Lazer':'#FFB830',
+  'Educação':'#818CF8','Saúde':'#FF5C5C','Vestuário':'#F472B6','Outros':'#8A9BBF'
+};
+
+function fmt(v) { return 'R$ ' + Number(v).toFixed(2).replace('.',','); }
+
+function addExpense() {
+  const name = document.getElementById('exp-name').value.trim();
+  const val  = parseFloat(document.getElementById('exp-val').value);
+  const cat  = document.getElementById('exp-cat').value;
+  if (!name || isNaN(val) || val <= 0) return;
+  expenses.push({ name, val, cat, id: Date.now() });
+  document.getElementById('exp-name').value = '';
+  document.getElementById('exp-val').value  = '';
+  renderExpenses();
+  updateSim();
+}
+
+function removeExpense(id) {
+  expenses = expenses.filter(e => e.id !== id);
+  renderExpenses();
+  updateSim();
+}
+
+function renderExpenses() {
+  const el = document.getElementById('expense-list');
+  if (!expenses.length) { el.innerHTML = '<div class="empty-state"><div class="e-icon">🧾</div>Nenhum gasto adicionado ainda</div>'; return; }
+  el.innerHTML = expenses.map(e => `
+    <div class="expense-item">
+      <div class="expense-cat">
+        <div class="cat-dot" style="background:${catColors[e.cat]}"></div>
+        <span>${e.name}</span><span style="color:var(--muted);font-size:.8rem;margin-left:6px">${e.cat}</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px">
+        <span class="expense-val">${fmt(e.val)}</span>
+        <button class="del-btn" onclick="removeExpense(${e.id})">✕</button>
+      </div>
+    </div>`).join('');
+}
+
+function updateSim() {
+  const income = parseFloat(document.getElementById('income').value) || 0;
+  const total = expenses.reduce((s, e) => s + e.val, 0);
+  const balance = income - total;
+  const pct = income > 0 ? Math.min((total / income) * 100, 100) : 0;
+
+  document.getElementById('sum-income').textContent   = fmt(income);
+  document.getElementById('sum-expenses').textContent = fmt(total);
+  const balEl = document.getElementById('sum-balance');
+  balEl.textContent = fmt(balance);
+  balEl.className   = 'val ' + (balance >= 0 ? 'green' : 'red');
+  document.getElementById('pct-lbl').textContent = pct.toFixed(0) + '%';
+
+  const fill = document.getElementById('budget-fill');
+  fill.style.width = pct + '%';
+  fill.style.background = pct > 90 ? 'var(--danger)' : pct > 70 ? 'var(--warn)' : 'var(--lime)';
+
+  // Cat breakdown
+  const cats = {};
+  expenses.forEach(e => cats[e.cat] = (cats[e.cat] || 0) + e.val);
+  const cb = document.getElementById('cat-breakdown');
+  if (!Object.keys(cats).length) { cb.innerHTML = '<div style="color:var(--muted);font-size:.85rem;padding:12px 0">Adicione gastos para ver o detalhamento</div>'; }
+  else cb.innerHTML = Object.entries(cats).sort((a,b)=>b[1]-a[1]).map(([cat, val]) => {
+    const p = total > 0 ? (val/total*100).toFixed(0) : 0;
+    return `<div class="summary-row">
+      <span class="lbl"><span style="color:${catColors[cat]}">●</span> ${cat}</span>
+      <span style="display:flex;align-items:center;gap:10px">
+        <span style="font-size:.78rem;color:var(--muted)">${p}%</span>
+        <span class="val">${fmt(val)}</span>
+      </span>
+    </div>`;
+  }).join('');
+
+  // Week chart (simulated)
+  const wc = document.getElementById('week-chart');
+  const days = ['Seg','Ter','Qua','Qui','Sex','Sáb','Dom'];
+  const seed = expenses.length;
+  const vals = days.map((_,i) => Math.max(10, ((seed * (i+1) * 37) % 100)));
+  const mx   = Math.max(...vals);
+  wc.innerHTML = vals.map((v, i) => `
+    <div class="bar-col">
+      <div class="bar-fill" style="height:${(v/mx)*100}%;background:${i===6?'var(--lime)':'rgba(200,241,53,.45)'}"></div>
+      <div class="bar-lbl">${days[i]}</div>
+    </div>`).join('');
+}
+
+// init
+renderExpenses();
+updateSim();
+
+// ═══════════ GOALS ═══════════
+let goals = [
+  { name:'Novo celular', target:1200, saved:480, days:60, emoji:'📱', id:1 },
+  { name:'Viagem com amigos', target:800, saved:200, days:120, emoji:'✈️', id:2 },
+  { name:'Curso online', target:250, saved:250, days:0, emoji:'🎓', id:3 },
+];
+
+function renderGoals() {
+  const el = document.getElementById('goals-grid');
+  if (!goals.length) { el.innerHTML = '<div class="empty-state" style="grid-column:1/-1"><div class="e-icon">🎯</div>Nenhuma meta criada. Crie sua primeira meta!</div>'; return; }
+  el.innerHTML = goals.map(g => {
+    const pct = Math.min(Math.round((g.saved / g.target) * 100), 100);
+    return `<div class="goal-card">
+      <div class="goal-header">
+        <span class="goal-emoji">${g.emoji}</span>
+        <div class="goal-days">${g.days > 0 ? `<span>${g.days}</span> dias restantes` : '✅ Concluída!'}</div>
+      </div>
+      <div class="goal-name">${g.name}</div>
+      <div class="goal-target">Meta: ${fmt(g.target)}</div>
+      <div class="goal-progress-bar"><div class="goal-progress-fill" style="width:${pct}%"></div></div>
+      <div class="goal-foot">
+        <span>Guardado: <strong>${fmt(g.saved)}</strong></span>
+        <span style="color:var(--lime);font-weight:700">${pct}%</span>
+      </div>
+    </div>`;
+  }).join('');
+}
+renderGoals();
+
+function addGoal() {
+  const name   = document.getElementById('goal-name').value.trim();
+  const target = parseFloat(document.getElementById('goal-target').value);
+  const saved  = parseFloat(document.getElementById('goal-saved').value) || 0;
+  const days   = parseInt(document.getElementById('goal-days').value) || 30;
+  const emoji  = document.getElementById('goal-emoji').value;
+  if (!name || isNaN(target) || target <= 0) return;
+  goals.unshift({ name, target, saved, days, emoji, id: Date.now() });
+  renderGoals();
+  document.getElementById('goal-name').value = '';
+  document.getElementById('goal-target').value = '';
+  document.getElementById('goal-saved').value = '';
+  document.getElementById('goal-days').value = '';
+}
+
+// ═══════════ QUIZ ═══════════
+const questions = [
+  { q: 'O que significa "reserva de emergência"?', sub: 'Escolha a alternativa correta:', opts: ['Dinheiro guardado para viagens', 'Quantia guardada para imprevistos e emergências', 'Limite do cartão de crédito', 'Valor investido em ações'], ans: 1 },
+  { q: 'Na regra 50-30-20, os 20% representam:', sub: '', opts: ['Gastos com lazer', 'Alimentação e moradia', 'Poupança e investimentos', 'Roupas e acessórios'], ans: 2 },
+  { q: 'Qual é a principal armadilha do crédito rotativo do cartão?', sub: 'Pense bem antes de responder!', opts: ['Não ter limite disponível', 'Juros altíssimos que acumulam rapidamente', 'Prazo de pagamento muito curto', 'Não ser aceito em todos os lugares'], ans: 1 },
+  { q: 'O que é "juros compostos"?', sub: '', opts: ['Juros cobrados só sobre o valor original', 'Juros calculados sobre juros anteriores acumulados', 'Taxa fixa independente do tempo', 'Desconto dado em compras à vista'], ans: 1 },
+  { q: 'Qual hábito é mais importante para uma boa saúde financeira?', sub: 'Apenas uma alternativa é correta.', opts: ['Ganhar muito dinheiro', 'Gastar menos do que ganha regularmente', 'Ter cartão de crédito com alto limite', 'Fazer compras parceladas sempre'], ans: 1 },
+];
+
+let qi = 0, score = 0, answered = false;
+
+function renderQuiz() {
+  const el = document.getElementById('quiz-card');
+  if (qi >= questions.length) {
+    const pct = Math.round((score / questions.length) * 100);
+    const msg = pct >= 80 ? '🏆 Excelente! Você manja muito de finanças!' : pct >= 60 ? '👍 Bom resultado! Continue aprendendo!' : '💪 Continue estudando, você vai melhorar!';
+    el.innerHTML = `<div class="quiz-result">
+      <div class="result-score">${pct}%</div>
+      <div style="color:var(--muted);font-size:.9rem;margin-top:4px">${score} de ${questions.length} acertos</div>
+      <div class="result-msg">${msg}</div>
+      <button class="btn-primary" onclick="restartQuiz()">Refazer quiz</button>
+    </div>`;
+    return;
+  }
+  const q = questions[qi];
+  const dots = questions.map((_,i) => `<div class="quiz-dot ${i < qi ? 'done' : i === qi ? 'current' : ''}"></div>`).join('');
+  el.innerHTML = `
+    <div class="quiz-progress">${dots}</div>
+    <div class="quiz-q">${q.q}</div>
+    ${q.sub ? `<div class="quiz-sub">${q.sub}</div>` : ''}
+    <div class="quiz-opts">
+      ${q.opts.map((o, i) => `<div class="quiz-opt" id="opt-${i}" onclick="answerQuiz(${i})">
+        <div class="opt-letter">${String.fromCharCode(65+i)}</div>${o}
+      </div>`).join('')}
+    </div>
+    <div style="margin-top:20px;color:var(--muted);font-size:.8rem">Questão ${qi+1} de ${questions.length}</div>`;
+  answered = false;
+}
+
+function answerQuiz(i) {
+  if (answered) return;
+  answered = true;
+  const q = questions[qi];
+  document.querySelectorAll('.quiz-opt').forEach((el, idx) => {
+    el.style.pointerEvents = 'none';
+    if (idx === q.ans) el.classList.add('correct');
+    else if (idx === i) el.classList.add('wrong');
+  });
+  if (i === q.ans) score++;
+  setTimeout(() => { qi++; renderQuiz(); }, 1200);
+}
+
+function restartQuiz() { qi = 0; score = 0; renderQuiz(); }
+renderQuiz();
+</script>
+</body>
+</html>
